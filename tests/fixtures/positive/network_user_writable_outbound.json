@@ -1,0 +1,11 @@
+{
+  "EventID": 3,
+  "Computer": "LAB-WIN11",
+  "Image": "C:\\Users\\analyst\\AppData\\Local\\Temp\\payload.exe",
+  "DestinationIp": "10.10.10.10",
+  "DestinationPort": 443,
+  "Initiated": true,
+  "Protocol": "tcp",
+  "User": "LAB-WIN11\\analyst",
+  "UtcTime": "2026-12-06 10:02:00.000"
+}

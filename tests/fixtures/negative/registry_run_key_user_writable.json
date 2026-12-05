@@ -1,0 +1,10 @@
+{
+  "EventID": 13,
+  "Computer": "LAB-WIN11",
+  "Image": "C:\\Windows\\System32\\reg.exe",
+  "TargetObject": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\VendorAgent",
+  "Details": "C:\\Program Files\\Vendor\\agent.exe",
+  "EventType": "SetValue",
+  "User": "LAB-WIN11\\analyst",
+  "UtcTime": "2026-12-06 10:01:00.000"
+}

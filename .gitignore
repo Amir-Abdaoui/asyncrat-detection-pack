@@ -1,0 +1,64 @@
+# Malware and lab artifacts
+*.exe
+*.dll
+*.sys
+*.scr
+*.com
+*.bat
+*.cmd
+*.ps1.tmp
+*.js.tmp
+*.vbs.tmp
+*.hta.tmp
+*.jar
+*.msi
+*.iso
+*.vmdk
+*.vmem
+*.vmsn
+*.vmss
+*.nvram
+*.vmtx
+*.vmxf
+*.log
+*.pcap
+*.pcapng
+*.cap
+*.evtx
+*.raw
+*.mem
+*.dmp
+*.zip
+*.7z
+*.rar
+
+# Do not commit VM state or large evidence
+*.vmx
+*.vmsd
+*.vmsn
+*.vmss
+*.vmdk
+*.iso
+*.ova
+*.ovf
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets and generated output
+.env
+*.local
+out/
+dist/
+build/

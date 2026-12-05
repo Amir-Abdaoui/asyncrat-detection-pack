@@ -1,0 +1,37 @@
+title: Outbound Connection from User-Writable Process
+id: 7d9223a7-6a96-4c22-ae4a-0009c1439003
+status: experimental
+description: Detects a process running from a user-writable directory initiating an outbound connection on common web or proxy ports.
+references:
+  - https://attack.mitre.org/techniques/T1071/001/
+author: AsyncRAT Detection Pack
+date: 2026/12/06
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection_image:
+    Image|contains:
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Downloads\'
+      - '\ProgramData\'
+      - '\Users\Public\'
+  selection_initiated:
+    Initiated: true
+  selection_port:
+    DestinationPort:
+      - 80
+      - 443
+      - 8080
+      - 8443
+      - 4444
+      - 5555
+  condition: all of selection_*
+falsepositives:
+  - Legitimate applications that run from AppData and use HTTP/HTTPS
+  - Software updaters and collaboration clients
+level: medium

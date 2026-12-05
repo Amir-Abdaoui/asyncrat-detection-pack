@@ -1,0 +1,9 @@
+{
+  "EventID": 1,
+  "Computer": "LAB-WIN11",
+  "Image": "C:\\Users\\analyst\\AppData\\Local\\Temp\\payload.exe",
+  "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+  "CommandLine": "payload.exe",
+  "User": "LAB-WIN11\\analyst",
+  "UtcTime": "2026-12-06 10:00:00.000"
+}

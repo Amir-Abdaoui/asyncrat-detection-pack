@@ -1,0 +1,40 @@
+# VMware VM template for the Windows 11 analysis guest.
+# This is a reference template, not a bootable VM.
+# Use VMware Workstation's New VM wizard, install Windows, then apply the
+# settings from this file and lab/scripts/Apply-VMIsolation.ps1.
+
+.encoding = "UTF-8"
+config.version = "8"
+virtualHW.version = "22"
+displayName = "AsyncRAT-Win11-Analysis"
+guestOS = "windows11-64"
+memsize = "8192"
+numvcpus = "4"
+cpuid.coresPerSocket = "2"
+
+firmware = "efi"
+secureBoot.enabled = "TRUE"
+managedvm.autoAddVTPM = "software"
+vtpm.present = "TRUE"
+
+floppy0.present = "FALSE"
+usb.present = "FALSE"
+sound.present = "FALSE"
+sharedFolder.maxNum = "0"
+
+ethernet0.present = "TRUE"
+ethernet0.connectionType = "custom"
+ethernet0.vnet = "VMnet2"
+ethernet0.startConnected = "TRUE"
+ethernet0.addressType = "generated"
+
+isolation.tools.copy.disable = "TRUE"
+isolation.tools.paste.disable = "TRUE"
+isolation.tools.dnd.disable = "TRUE"
+isolation.tools.setGUIOptions.enable = "FALSE"
+isolation.tools.hgfs.disable = "TRUE"
+
+# After Windows installation, configure the guest with:
+# IP 10.10.10.20/24
+# Gateway/DNS 10.10.10.10
+# No NAT or bridged adapter

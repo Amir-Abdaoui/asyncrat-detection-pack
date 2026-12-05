@@ -1,0 +1,9 @@
+{
+  "EventID": 1,
+  "Computer": "LAB-WIN11",
+  "Image": "C:\\Windows\\System32\\notepad.exe",
+  "ParentImage": "C:\\Windows\\explorer.exe",
+  "CommandLine": "notepad.exe",
+  "User": "LAB-WIN11\\analyst",
+  "UtcTime": "2026-12-06 10:00:00.000"
+}

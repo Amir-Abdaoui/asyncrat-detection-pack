@@ -1,0 +1,2 @@
+type,value,context,first_seen,confidence,source,defanged
+sha256,06899071233d61009a64c726a4523aa13d81c2517a0486cc99ac5931837008e5,Primary AsyncRAT sample candidate,2026-12-06,medium,ANY.RUN,true

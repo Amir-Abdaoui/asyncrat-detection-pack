@@ -1,0 +1,9 @@
+{
+  "EventID": 1,
+  "Computer": "LAB-WIN11",
+  "Image": "C:\\Windows\\System32\\cmd.exe",
+  "ParentImage": "C:\\Users\\analyst\\AppData\\Local\\Temp\\payload.exe",
+  "CommandLine": "cmd.exe /c whoami",
+  "User": "LAB-WIN11\\analyst",
+  "UtcTime": "2026-12-06 10:03:00.000"
+}

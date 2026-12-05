@@ -1,0 +1,40 @@
+title: Suspicious Payload Execution from User-Writable Path
+id: c3069770-6acc-4808-b883-97a01bcf9397
+status: experimental
+description: Detects Office applications or script hosts launching an executable from a user-writable directory.
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+  - https://attack.mitre.org/techniques/T1059/
+author: AsyncRAT Detection Pack
+date: 2026/12/06
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\WINWORD.EXE'
+      - '\EXCEL.EXE'
+      - '\POWERPNT.EXE'
+      - '\OUTLOOK.EXE'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\powershell.exe'
+      - '\cmd.exe'
+  selection_child:
+    Image|contains:
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Downloads\'
+      - '\ProgramData\'
+      - '\Users\Public\'
+  condition: all of selection_*
+falsepositives:
+  - Legitimate software installers launched by Office macros
+  - IT automation scripts that stage binaries in user directories
+level: high

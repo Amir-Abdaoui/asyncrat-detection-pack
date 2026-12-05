@@ -1,0 +1,7 @@
+rule_id,rule_name,type,attack_technique,telemetry,status,expected_false_positives,notes
+c3069770-6acc-4808-b883-97a01bcf9397,Suspicious Payload Execution from User-Writable Path,sigma,T1204.002,Sysmon EventID 1,experimental,Office macros launching legitimate installers,High-signal when parent is Office or a script host
+78884b01-c8a4-4d52-921b-95d64cd5a6a2,Run Key Persistence from User-Writable Path,sigma,T1547.001,Sysmon EventID 13,experimental,Portable apps and updaters,Requires path-based tuning
+7d9223a7-6a96-4c22-ae4a-0009c1439003,Outbound Connection from User-Writable Process,sigma,T1071.001,Sysmon EventID 3,experimental,AppData-based applications,Use with destination reputation
+9e8bfcfd-2b11-40cb-a6ce-390d35a621f3,Script Host or Command Shell Spawned from User-Writable Path,sigma,T1059,Sysmon EventID 1,experimental,Installers and developer tooling,Parent path is the main signal
+N/A,AsyncRAT_NET_Strings,yara,N/A,File scan,experimental,Other AsyncRAT forks and .NET RATs,Requires .NET PE and family strings
+N/A,AsyncRAT_JS_Loader_Indicators,yara,T1059.005,File scan,experimental,Generic malicious JavaScript,Broad by design; tune with loader context

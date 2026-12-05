@@ -1,0 +1,32 @@
+title: Run Key Persistence from User-Writable Path
+id: 78884b01-c8a4-4d52-921b-95d64cd5a6a2
+status: experimental
+description: Detects Run or RunOnce persistence pointing to a user-writable directory.
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+author: AsyncRAT Detection Pack
+date: 2026/12/06
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_key:
+    TargetObject|endswith:
+      - '\Software\Microsoft\Windows\CurrentVersion\Run\*'
+      - '\Software\Microsoft\Windows\CurrentVersion\RunOnce\*'
+      - '\Software\Microsoft\Windows\CurrentVersion\RunServices\*'
+  selection_value:
+    Details|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Downloads\'
+      - '\ProgramData\'
+      - '\Users\Public\'
+  condition: all of selection_*
+falsepositives:
+  - Legitimate user-installed applications that auto-start from AppData
+  - Software updaters and launchers
+level: medium
