@@ -20,6 +20,8 @@ public class WinCap
     public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")]
     public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")]
+    public static extern bool SetProcessDPIAware();
 
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }
@@ -28,7 +30,6 @@ public class WinCap
     {
         IntPtr hwnd = FindWindow(null, windowTitle);
         if (hwnd == IntPtr.Zero) return false;
-        ShowWindow(hwnd, 9);
         RECT rect;
         if (!GetWindowRect(hwnd, out rect)) return false;
         int width = rect.Right - rect.Left;
@@ -50,5 +51,6 @@ public class WinCap
 }
 "@
 Add-Type -TypeDefinition $src -ReferencedAssemblies System.Drawing
+[void][WinCap]::SetProcessDPIAware()
 $ok = [WinCap]::Capture("AsyncRAT-Win11-Analysis - VMware Workstation", $OutFile)
 if ($ok) { Write-Output "captured: $OutFile" } else { Write-Output "capture failed" }

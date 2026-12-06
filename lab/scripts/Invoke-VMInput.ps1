@@ -3,7 +3,11 @@ param(
     [string]$Keys,
     [switch]$Click,
     [double]$ClickXRatio = 0.72,
-    [double]$ClickYRatio = 0.55
+    [double]$ClickYRatio = 0.55,
+    [switch]$Maximize,
+    [int]$ResizeWidth = 0,
+    [int]$ResizeHeight = 0,
+    [int]$DelayMs = 900
 )
 
 $src = @"
@@ -17,8 +21,12 @@ public class WinInput
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern void SwitchToThisWindow(IntPtr hWnd, bool fAltTab);
+    [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int X, int Y);
@@ -48,7 +56,14 @@ public class WinInput
 
     public static bool ForceFocus(IntPtr hwnd)
     {
-        ShowWindow(hwnd, 9);
+        // Raise above other windows, then make it foreground. SetForegroundWindow
+        // alone is often refused by the shell when the caller is not foreground.
+        SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040); // TOPMOST, NOMOVE, NOSIZE, SHOWWINDOW
+        SetWindowPos(hwnd, new IntPtr(-2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040); // NOTOPMOST
+        // Simulated ALT grants this process the right to change foreground.
+        keybd_event(0x12, 0, 0, UIntPtr.Zero);
+        keybd_event(0x12, 0, 2, UIntPtr.Zero);
+        SwitchToThisWindow(hwnd, true);
         uint pid;
         uint targetThread = GetWindowThreadProcessId(hwnd, out pid);
         uint currentThread = GetCurrentThreadId();
@@ -74,6 +89,8 @@ public class WinInput
 "@
 Add-Type -TypeDefinition $src
 
+[void][WinInput]::SetProcessDPIAware()
+
 $hwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 20; $i++) {
     $hwnd = [WinInput]::FindByTitle($WindowTitle)
@@ -82,12 +99,25 @@ for ($i = 0; $i -lt 20; $i++) {
 }
 if ($hwnd -eq [IntPtr]::Zero) { Write-Output "window not found"; exit 1 }
 
+if ($Maximize) {
+    [void][WinInput]::ShowWindow($hwnd, 3)
+    Start-Sleep -Milliseconds 800
+}
+
+if ($ResizeWidth -gt 0 -and $ResizeHeight -gt 0) {
+    # SWP_NOZORDER(4) | SWP_SHOWWINDOW(0x40)
+    [void][WinInput]::SetWindowPos($hwnd, [IntPtr]::Zero, 10, 10, $ResizeWidth, $ResizeHeight, 0x44)
+    Start-Sleep -Milliseconds 800
+}
+
 [void][WinInput]::ForceFocus($hwnd)
 Start-Sleep -Milliseconds 600
+$fg = [WinInput]::GetForegroundWindow()
+Write-Output ("foreground match: " + ($fg -eq $hwnd))
 
 if ($Click) {
     [void][WinInput]::ClickAt($hwnd, $ClickXRatio, $ClickYRatio)
-    Start-Sleep -Milliseconds 900
+    Start-Sleep -Milliseconds $DelayMs
 }
 
 if ($Keys) {

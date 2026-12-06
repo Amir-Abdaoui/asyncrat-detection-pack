@@ -57,6 +57,10 @@
           <Order>5</Order>
           <Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassStorageCheck /t REG_DWORD /d 1 /f</Path>
         </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>6</Order>
+          <Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
       </RunSynchronous>
 
       <DiskConfiguration>
@@ -155,6 +159,21 @@
   </settings>
 
   <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-International-Core"
+               processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35"
+               language="neutral"
+               versionScope="nonSxS"
+               xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <!-- Without this block Windows 11 still shows the region and keyboard
+           pages even when the rest of OOBE is answered. -->
+      <InputLocale>en-US</InputLocale>
+      <SystemLocale>en-US</SystemLocale>
+      <UILanguage>en-US</UILanguage>
+      <UserLocale>en-US</UserLocale>
+    </component>
+
     <component name="Microsoft-Windows-Shell-Setup"
                processorArchitecture="amd64"
                publicKeyToken="31bf3856ad364e35"
@@ -164,10 +183,14 @@
                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <OOBE>
         <HideEULAPage>true</HideEULAPage>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
         <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideLocalAccountScreen>true</HideLocalAccountScreen>
         <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
         <NetworkLocation>Work</NetworkLocation>
         <ProtectYourPC>3</ProtectYourPC>
+        <SkipMachineOOBE>true</SkipMachineOOBE>
+        <SkipUserOOBE>true</SkipUserOOBE>
       </OOBE>
 
       <UserAccounts>
@@ -191,7 +214,7 @@
           <Value>LabOnly!2026</Value>
           <PlainText>true</PlainText>
         </Password>
-        <LogonCount>2</LogonCount>
+        <LogonCount>5</LogonCount>
       </AutoLogon>
 
       <FirstLogonCommands>
@@ -209,6 +232,11 @@
           <Order>3</Order>
           <CommandLine>cmd /c reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableLUA /t REG_DWORD /d 0 /f</CommandLine>
           <Description>Disable UAC prompts for lab automation</Description>
+        </SynchronousCommand>
+        <SynchronousCommand wcm:action="add">
+          <Order>4</Order>
+          <CommandLine>cmd /c for %d in (D E F G H I J K L) do if exist %d:\Bootstrap.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\Bootstrap.ps1</CommandLine>
+          <Description>Install Sysmon and VMware Tools from attached ISOs</Description>
         </SynchronousCommand>
       </FirstLogonCommands>
 
