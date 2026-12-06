@@ -26,7 +26,7 @@ The goal is a small, reproducible detection product:
 |---|---|
 | Repository scaffold | Complete |
 | Lab design | Complete |
-| Windows analysis VM | Pending |
+| Windows analysis VM | Unattended install running |
 | Sample acquisition | Pending |
 | Static analysis | Pending |
 | Dynamic analysis | Pending |
@@ -99,6 +99,20 @@ Read:
 2. `lab/windows/README.md`
 3. `lab/kali/README.md`
 4. `lab/sysmon/README.md`
+
+The Windows guest is built without manual clicks:
+
+```powershell
+# 1. Build the answer floppy
+python lab\tools\make_answer_floppy.py lab\vmware\Autounattend.xml lab\vmware\Autounattend.flp
+
+# 2. Build the read-only tooling ISO (Sysmon + install script)
+powershell -STA -File lab\scripts\New-LabIso.ps1 -Source lab\tools\stage -Destination out\lab-tools.iso
+
+# 3. VM helpers: send keys, click, and capture the VM window
+powershell -File lab\scripts\Invoke-VMInput.ps1 -Click -Keys "{ENTER}"
+powershell -File lab\scripts\Capture-VMWindow.ps1 -OutFile out\vm.png
+```
 
 ### Publish to GitHub
 
