@@ -15,7 +15,11 @@ param(
     [Parameter(Mandatory)]
     [string]$VmxPath,
 
-    [string]$BackupPath
+    [string]$BackupPath,
+
+    # Host-only segment. VMnet1 is created by the Workstation installer;
+    # a dedicated VMnet2 needs one-time elevation in the Virtual Network Editor.
+    [string]$Vnet = 'VMnet1'
 )
 
 if (-not (Test-Path -LiteralPath $VmxPath)) {
@@ -28,7 +32,7 @@ if (-not $BackupPath) {
 
 $settings = [ordered]@{
     'ethernet0.connectionType'          = 'custom'
-    'ethernet0.vnet'                    = 'VMnet2'
+    'ethernet0.vnet'                    = $Vnet
     'ethernet0.startConnected'          = 'TRUE'
     'isolation.tools.copy.disable'      = 'TRUE'
     'isolation.tools.paste.disable'     = 'TRUE'
@@ -63,5 +67,5 @@ if ($PSCmdlet.ShouldProcess($VmxPath, 'Apply lab isolation settings')) {
     Set-Content -LiteralPath $VmxPath -Value $filtered -Encoding ASCII
     Write-Host "Updated $VmxPath"
     Write-Host "Backup: $BackupPath"
-    Write-Host 'Verify with VMware Virtual Network Editor that VMnet2 has no host adapter.'
+    Write-Host "Adapter bound to $Vnet. Confirm in the Virtual Network Editor that $Vnet is host-only and has no NAT."
 }

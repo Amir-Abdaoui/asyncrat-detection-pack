@@ -43,7 +43,7 @@ sharedFolder.maxNum = "0"
 
 ethernet0.present = "TRUE"
 ethernet0.connectionType = "custom"
-ethernet0.vnet = "VMnet2"
+ethernet0.vnet = "VMnet1"
 ethernet0.startConnected = "TRUE"
 ethernet0.addressType = "generated"
 
@@ -54,6 +54,6 @@ isolation.tools.setGUIOptions.enable = "FALSE"
 isolation.tools.hgfs.disable = "TRUE"
 
 # After Windows installation, configure the guest with:
-# IP 10.10.10.20/24
-# Gateway/DNS 10.10.10.10
+# IP 192.168.201.20/24
+# DNS 192.168.201.1 (the sensor)
 # No NAT or bridged adapter

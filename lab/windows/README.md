@@ -14,8 +14,8 @@
    extra SATA CD-ROMs. First logon installs Sysmon and VMware Tools, then
    reboots.
 6. Confirm `C:\lab\bootstrap-complete.txt` exists through `vmrun`.
-7. Remove the NAT adapter, attach only `VMnet2`, and configure
-   `10.10.10.20/24` with DNS `10.10.10.10`.
+7. Remove the NAT adapter, attach only `VMnet1`, and configure
+   `192.168.201.20/24` with DNS `192.168.201.1` (the host sensor).
 8. Verify Sysmon, Defender and audit policy.
 9. Take the `clean-baseline` snapshot.
 10. Transfer the sample archive through a read-only ISO.

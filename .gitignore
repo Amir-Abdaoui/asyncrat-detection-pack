@@ -69,3 +69,9 @@ build/
 # Downloaded tool binaries and ISO staging
 lab/tools/Sysmon/
 lab/tools/stage/
+
+# Sample staging
+lab/tools/sample-stage/
+
+# Tool download cache (rebuild with lab/tools/Fetch-GuestTools.ps1)
+lab/tools/cache/

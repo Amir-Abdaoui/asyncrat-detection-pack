@@ -1,29 +1,40 @@
 #!/usr/bin/env python3
 """Inspect and hash a sample archive without extracting it.
 
-The host must never write the raw sample to disk, so this tool streams each
-archive member through SHA-256 in memory. It understands the ZipCrypto archives
-that public sandboxes produce (password ``infected``) and falls back to plain
-ZIPs.
+Public sandboxes hand out samples in awkward shapes: a WinZip AES archive
+containing a plain ZIP, containing the actual PE. This tool walks that nesting
+and streams every file through SHA-256 in memory, so the host never writes raw
+malware to disk.
+
+It understands:
+
+- plain ZIP
+- WinZip AES ZIP (compression method 99), the format MalwareBazaar uses with
+  the password ``infected`` (requires ``pyzipper``)
+- nested ZIPs, detected by the ``PK\\x03\\x04`` signature
 
 Typical use:
 
-    python tools/verify_sample_archive.py infected.zip \
-        --password infected \
+    python tools/verify_sample_archive.py infected.zip \\
+        --password infected \\
         --expect 06899071233D61009A64C726A4523AA13D81C2517A0486CC99AC5931837008E5
 
-Exit codes: 0 = verified, 1 = mismatch or unreadable archive.
+Exit codes: 0 = verified (or listed), 1 = mismatch or unreadable archive.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import sys
 import zipfile
 from pathlib import Path
 
 CHUNK = 1024 * 1024
+ZIP_MAGIC = b"PK\x03\x04"
+AES_METHOD = 99
+MAX_DEPTH = 4
 
 
 def human(size: int) -> str:
@@ -35,22 +46,61 @@ def human(size: int) -> str:
     return f"{value:.1f} GB"
 
 
-def hash_member(archive: zipfile.ZipFile, info: zipfile.ZipInfo, password: bytes | None) -> str:
-    digest = hashlib.sha256()
-    with archive.open(info, "r", pwd=password) as handle:
-        while True:
-            block = handle.read(CHUNK)
-            if not block:
-                break
-            digest.update(block)
-    return digest.hexdigest()
+def open_archive(data: bytes, password: bytes | None):
+    """Open ZIP bytes, preferring an AES-capable implementation when needed."""
+    with zipfile.ZipFile(io.BytesIO(data)) as probe:
+        needs_aes = any(info.compress_type == AES_METHOD for info in probe.infolist())
+
+    if needs_aes:
+        try:
+            import pyzipper
+        except ImportError:  # pragma: no cover - exercised only without the extra
+            raise SystemExit(
+                "error: archive uses WinZip AES; install pyzipper "
+                "(`python -m pip install pyzipper`)"
+            )
+        archive = pyzipper.AESZipFile(io.BytesIO(data))
+    else:
+        archive = zipfile.ZipFile(io.BytesIO(data))
+
+    if password:
+        archive.setpassword(password)
+    return archive
+
+
+def walk(data: bytes, password: bytes | None, prefix: str, depth: int):
+    """Yield (display_path, size, sha256, payload) for every file in the tree."""
+    if depth > MAX_DEPTH:
+        raise SystemExit("error: archive nesting is too deep")
+
+    archive = open_archive(data, password)
+    try:
+        members = [info for info in archive.infolist() if not info.is_dir()]
+        for info in members:
+            display = f"{prefix}{info.filename}"
+            if info.flag_bits & 0x1 and not password:
+                raise SystemExit(f"error: {display} is encrypted; pass --password")
+            try:
+                with archive.open(info) as handle:
+                    payload = handle.read()
+            except RuntimeError as exc:
+                raise SystemExit(f"error: cannot read {display}: {exc}")
+
+            digest = hashlib.sha256(payload).hexdigest()
+            if payload[:4] == ZIP_MAGIC:
+                yield display, len(payload), digest, None
+                yield from walk(payload, None, f"{display}!/", depth + 1)
+            else:
+                yield display, len(payload), digest, payload
+    finally:
+        archive.close()
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Hash a sample archive without extracting it")
     parser.add_argument("archive", type=Path)
     parser.add_argument("--password", default="infected")
-    parser.add_argument("--expect", help="Expected SHA-256 of the sample")
+    parser.add_argument("--expect", help="Expected SHA-256 of any file in the tree")
     parser.add_argument("--list-only", action="store_true", help="Only list members")
     args = parser.parse_args(argv)
 
@@ -60,32 +110,35 @@ def main(argv: list[str] | None = None) -> int:
 
     password = args.password.encode("utf-8") if args.password else None
     matches = 0
+    seen = 0
 
     try:
-        with zipfile.ZipFile(args.archive) as archive:
-            members = [info for info in archive.infolist() if not info.is_dir()]
-            if not members:
-                print("error: archive has no files", file=sys.stderr)
-                return 1
-
-            for info in members:
-                print(f"{human(info.file_size):>10}  {info.filename}")
-                if args.list_only:
-                    continue
-                try:
-                    digest = hash_member(archive, info, password)
-                except RuntimeError as exc:
-                    print(f"  cannot read (bad password?): {exc}", file=sys.stderr)
-                    return 1
-                print(f"  sha256 {digest}")
-                if args.expect:
-                    if digest.lower() == args.expect.lower():
-                        print("  MATCH")
-                        matches += 1
-                    else:
-                        print("  does not match --expect")
+        for display, size, digest, payload in walk(args.archive.read_bytes(), password, "", 0):
+            seen += 1
+            kind = ""
+            if payload is None:
+                kind = "  [archive]"
+            elif payload[:2] == b"MZ":
+                kind = "  [PE]"
+            print(f"{human(size):>10}  {display}{kind}")
+            if args.list_only:
+                continue
+            print(f"  sha256 {digest}")
+            if args.expect:
+                if digest.lower() == args.expect.lower():
+                    print("  MATCH")
+                    matches += 1
+                else:
+                    print("  does not match --expect")
     except zipfile.BadZipFile as exc:
         print(f"error: not a readable ZIP: {exc}", file=sys.stderr)
+        return 1
+    except SystemExit as exc:
+        print(exc, file=sys.stderr)
+        return 1
+
+    if seen == 0:
+        print("error: archive has no files", file=sys.stderr)
         return 1
 
     if args.expect and not args.list_only:

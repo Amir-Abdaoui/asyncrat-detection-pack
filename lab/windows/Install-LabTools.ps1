@@ -11,6 +11,17 @@ Write-Host "Copying tooling to $labRoot"
 Copy-Item "$root\Sysmon64.exe" "$labRoot\Sysmon64.exe" -Force
 Copy-Item "$root\sysmon-lab.xml" "$labRoot\sysmon-lab.xml" -Force
 
+Write-Host 'Copying secondary tooling (yara, 7zr, strings) when present on the ISO'
+foreach ($tool in @('yara64.exe', '7zr.exe', 'strings64.exe')) {
+    $src = Join-Path $root $tool
+    if (Test-Path $src) {
+        Copy-Item $src "$labRoot\$tool" -Force
+        Write-Host "copied: $tool"
+    }
+}
+$libyara = Join-Path $root 'libyara.dll'
+if (Test-Path $libyara) { Copy-Item $libyara "$labRoot\libyara.dll" -Force }
+
 Write-Host 'Installing Sysmon'
 & "$labRoot\Sysmon64.exe" -accepteula -i "$labRoot\sysmon-lab.xml"
 Start-Sleep -Seconds 3

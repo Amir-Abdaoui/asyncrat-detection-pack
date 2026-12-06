@@ -26,12 +26,12 @@ The goal is a small, reproducible detection product:
 |---|---|
 | Repository scaffold | Complete |
 | Lab design | Complete |
-| Windows analysis VM | Unattended install running |
-| Sample acquisition | Pending |
+| Windows analysis VM | Unattended install in progress (`AsyncRAT-Win11-Analysis`) |
+| Sample acquisition | Acquired; archive verified in memory against SHA256 `0689…008E5` |
 | Static analysis | Pending |
 | Dynamic analysis | Pending |
-| Rule development | Draft rules present |
-| Validation | Pending |
+| Rule development | Draft rules present; loader rule tuned, 0 goodware false positives |
+| Validation | In progress (56,457 goodware files scanned, 0 matches) |
 | Report and LinkedIn post | Draft templates present |
 
 ## Lab architecture
@@ -127,13 +127,21 @@ See `docs/04-github-publishing.md` for the sanitization checklist.
 
 ## Sample under analysis
 
-Candidate sample, not yet verified in the lab:
+Candidate sample, acquired and verified:
 
 ```text
 Family: AsyncRAT
 SHA256: 06899071233D61009A64C726A4523AA13D81C2517A0486CC99AC5931837008E5
-Type: 32-bit .NET PE
-Public report: ANY.RUN
+MD5:   97a429c4b6a2cb95ece0ddb24c3c2152
+Size:  6,706,688 bytes
+Type:  32-bit .NET PE (AsyncRAT 0.5.8.0, build NYAN CAT)
+Source: Public sandbox reports (Joe Sandbox 1707422, Triage 261204-yhkmzs1w2k)
+
+The download is a password-protected archive (password `infected`) that wraps
+the AsyncRAT builder bundle; the primary payload is
+`AsyncRAT/AsyncRAT.exe` inside the nested archive. Verification was performed
+in memory with `tools/verify_sample_archive.py`, which walks AES-wrapped and
+nested ZIPs without extracting to disk.
 ```
 
 The sample must be downloaded and handled only inside the isolated Windows VM. Do not submit the binary to this repository.

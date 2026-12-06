@@ -18,7 +18,7 @@ Captured on 2026-12-06:
 | Docker Desktop | Running |
 | Python | 3.12 |
 | Git / GitHub CLI | Installed during project setup |
-| Windows analysis VM | Not yet created |
+| Windows analysis VM | `AsyncRAT-Win11-Analysis` (Windows 11 installed, OOBE pending) |
 
 ## Decision
 
@@ -121,7 +121,7 @@ introduced; see the isolation checklist.
 | Firmware | BIOS (legacy), see note above |
 | TPM | Not present |
 | Secure Boot | Not applicable with BIOS firmware |
-| Network | Custom `VMnet2`, host-only |
+| Network | Custom `VMnet1`, host-only |
 | Shared folders | Disabled |
 | Clipboard | Disabled |
 | Drag-and-drop | Disabled |
@@ -130,40 +130,37 @@ introduced; see the isolation checklist.
 
 ## Network plan
 
-Create a dedicated host-only VMnet with no host adapter:
+The host-only segment used for the lab is VMware `VMnet1`
+(192.168.201.0/24). A fully dedicated `VMnet2` is possible with one-time
+elevation of the VMware service, but `VMnet1` is host-only, has no NAT path and
+was already present on this host, so it is used here.
 
 | System | Address | Notes |
 |---|---|---|
-| Windows analysis VM | `10.10.10.20/24` | No default gateway except the Kali sensor |
-| Kali sensor VM | `10.10.10.10/24` | INetSim, Suricata, Zeek, tcpdump |
-| DNS | `10.10.10.10` | Controlled by INetSim |
+| Windows analysis VM | `192.168.201.20/24` | Isolated from the host and internet |
+| Lab sensor (host) | `192.168.201.1/24` | DNS + TCP capture via `tools/lab_sensor.py` |
 
-Do not attach the Windows VM to NAT or bridged networking. If the Kali VM needs updates, use a second NAT adapter temporarily, then disconnect it before detonation.
+Do not attach the Windows VM to NAT or bridged networking.
 
 ## Tooling: Windows analysis VM
 
-Install:
+Install (as staged from the lab-tools ISO):
 
 - Sysmon with the lab configuration in `lab/sysmon/sysmon-lab.xml`
-- Process Monitor
-- Process Explorer
-- Autoruns
-- TCPView
-- Wireshark with Npcap
-- PEStudio
-- capa
-- FLOSS
-- Detect It Easy
-- dnSpy or ILSpy
-- HxD
-- 7-Zip
-- Python 3.12
-- YARA
-- Regshot
-- Timeline Explorer
-- FakeNet-NG as a fallback if the Kali sensor is unavailable
+- YARA 4.6 (`yara64.exe` from the lab-tools ISO) with the published rules in
+  `rules\yara\`
+- 7-Zip console (`7zr.exe`) for AES-decrypting the sample archive inside the VM
+- Sysinternals Strings (`strings64.exe`)
+- Process Monitor / TCPView / Wireshark on the host for live evidence
 
-Do not install VMware Tools shared folders. VMware Tools itself is fine for display and time sync, but disable shared folders, clipboard, and drag-and-drop.
+The in-guest YARA workflow is:
+
+```powershell
+yara64.exe -w -r -g! rules\yara\asyncrat_net_strings.yar C:\lab\sample
+yara64.exe -w -r -g! rules\yara\asyncrat_js_loader.yar C:\lab\sample
+yara64.exe -w -r rules\yara\asyncrat_net_strings.yar C:\Windows\System32
+```
+
 
 ## Tooling: Kali sensor VM
 

@@ -6,9 +6,9 @@
 |---|---|
 | VM | Windows 11 Enterprise evaluation |
 | Snapshot | `pre-detonation` |
-| Network | Host-only `VMnet2` |
-| Sensor | Kali `10.10.10.10` |
-| Analysis IP | `10.10.10.20` |
+| Network | Host-only `VMnet1` (192.168.201.0/24) |
+| Sensor | Host `tools/lab_sensor.py` at 192.168.201.1 (Kali documented as alternate sensor) |
+| Analysis IP | `192.168.201.20` |
 | Sysmon config | `lab/sysmon/sysmon-lab.xml` |
 | Date/time | |
 
@@ -28,8 +28,8 @@
 
 ```text
 Parent
-└── Child
-    └── Grandchild
+    Child
+        Grandchild
 ```
 
 ## Persistence

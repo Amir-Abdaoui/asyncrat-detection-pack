@@ -3,9 +3,9 @@
 
 param(
     [string]$InterfaceAlias = '',
-    [string]$Address = '10.10.10.20',
+    [string]$Address = '192.168.201.20',
     [byte]$PrefixLength = 24,
-    [string]$DnsServer = '10.10.10.10'
+    [string]$DnsServer = '192.168.201.1'
 )
 
 $ErrorActionPreference = 'Stop'

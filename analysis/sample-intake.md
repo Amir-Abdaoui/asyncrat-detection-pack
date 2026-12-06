@@ -13,11 +13,51 @@
 | File type | PE32 executable (GUI), .NET assembly, 32-bit |
 | Source | Public sandbox report collection |
 | Source URL | `https://tria.ge/261204-yhkmzs1w2k` (see notes) |
-| Download date | Pending |
+| Download date | 2026-12-06 |
 | Analyst | Lab analyst |
-| Lab host | `ASYNC-DETONATE` (Windows 11 Enterprise evaluation, host-only VMnet) |
+| Lab host | `ASYNC-DETONATE` (Windows 11 Enterprise evaluation, VMware `VMnet1` host-only) |
 | VM snapshot before detonation | `pre-detonation` (pending) |
 | Authorization / scope | Educational malware analysis in an isolated lab |
+
+## Archive layout
+
+The password-protected archive (`infected.zip`, password `infected`) wraps
+another ZIP (AES, WinZip algorithm) whose members are the AsyncRAT builder
+bundle:
+
+```text
+infected.zip                        (AES-256, password `infected`)
+└── 338d89cd1ee1ca2a1163dc5703982e6edf7af8626204544c6b2629212e5c3765   (sha256 = inner archive name)
+    └── AsyncRAT/
+        ├── AsyncRAT.exe                        -> sha256 0689...008E5  (primary sample, verified)
+        ├── AsyncRAT.exe.config
+        └── Plugins/
+            ├── Chat.dll
+            ├── Extra.dll
+            ├── FileManager.dll
+            ├── FileSearcher.dll
+            ├── LimeLogger.dll
+            ├── Miscellaneous.dll
+            ├── Options.dll
+            ├── ProcessManager.dll
+            ├── Recovery.dll
+            ├── RemoteCamera.dll
+            ├── RemoteDesktop.dll
+            ├── SendFile.dll
+            ├── SendMemory.dll
+            ├── Fun.dll
+            └── Ransomware.dll
+        └── Stub/
+            └── Stub.exe    -> sha256 0e19...2ba07e (stage used to deliver the payload)
+```
+
+Verification command used during intake:
+
+```bash
+python tools/verify_sample_archive.py infected.zip \
+    --password infected \
+    --expect 06899071233D61009A64C726A4523AA13D81C2517A0486CC99AC5931837008E5
+```
 
 ## Public metadata (verified against public reports, not yet against the binary)
 
