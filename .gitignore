@@ -62,3 +62,6 @@ Thumbs.db
 out/
 dist/
 build/
+
+# Generated lab media (rebuild with lab/tools/make_answer_floppy.py)
+*.flp

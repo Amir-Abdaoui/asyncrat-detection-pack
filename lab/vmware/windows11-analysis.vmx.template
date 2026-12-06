@@ -1,7 +1,5 @@
 # VMware VM template for the Windows 11 analysis guest.
-# This is a reference template, not a bootable VM.
-# Use VMware Workstation's New VM wizard, install Windows, then apply the
-# settings from this file and lab/scripts/Apply-VMIsolation.ps1.
+# This is a reference template, not a bootable VM: replace <paths> before use.
 
 .encoding = "UTF-8"
 config.version = "8"
@@ -12,12 +10,33 @@ memsize = "8192"
 numvcpus = "4"
 cpuid.coresPerSocket = "2"
 
-firmware = "efi"
-secureBoot.enabled = "TRUE"
-managedvm.autoAddVTPM = "software"
-vtpm.present = "TRUE"
+# BIOS firmware: the 26H2 evaluation ISO has a malformed El Torito UEFI entry
+# that VMware EFI cannot boot. Windows 11 hardware checks are bypassed by the
+# answer file. See docs/01-lab-setup.md.
+firmware = "bios"
+bios.bootOrder = "cdrom,hdd"
 
-floppy0.present = "FALSE"
+# Installation media
+sata0.present = "TRUE"
+sata0:1.present = "TRUE"
+sata0:1.deviceType = "cdrom-image"
+sata0:1.fileName = "<path to Windows 11 Enterprise evaluation ISO>"
+sata0:1.startConnected = "TRUE"
+
+# Answer file delivered on a raw 1.44 MB floppy image
+floppy0.present = "TRUE"
+floppy0.fileType = "file"
+floppy0.fileName = "Autounattend.flp"
+floppy0.clientDevice = "FALSE"
+floppy0.startConnected = "TRUE"
+
+# 80 GB disk
+scsi0.present = "TRUE"
+scsi0.virtualDev = "lsilogic"
+scsi0:0.present = "TRUE"
+scsi0:0.deviceType = "disk"
+scsi0:0.fileName = "Windows11.vmdk"
+
 usb.present = "FALSE"
 sound.present = "FALSE"
 sharedFolder.maxNum = "0"
