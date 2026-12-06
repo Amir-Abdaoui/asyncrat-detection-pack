@@ -2,20 +2,30 @@
 
 ## Build sequence
 
-1. Create the virtual disk and VM definition from `lab/vmware/windows11-analysis.vmx.template`.
-2. Generate the answer floppy: `python lab\tools\make_answer_floppy.py lab\vmware\Autounattend.xml lab\vmware\Autounattend.flp`
+1. Create an **empty** 80 GB virtual disk and the VM definition from
+   `lab/vmware/windows11-analysis.vmx.template`.
+2. Generate the answer floppy:
+   `python lab\tools\make_answer_floppy.py lab\vmware\Autounattend.xml lab\vmware\Autounattend.flp`
 3. Attach the evaluation ISO as a SATA CD-ROM and the floppy image as `floppy0`.
-4. Power on. Windows Setup partitions the disk, installs the image, creates the
-   `analyst` local administrator and skips OOBE without interaction.
-5. Install VMware Tools, but keep shared folders, clipboard and drag-and-drop disabled.
-6. Attach only `VMnet2` and configure `10.10.10.20/24`, DNS `10.10.10.10`.
-7. Install Sysmon with `lab/sysmon/sysmon-lab.xml`.
-8. Install the analysis tooling.
+4. Attach a NAT adapter for the duration of the install. Windows Setup
+   partitions the empty disk, installs the image, creates the `analyst` local
+   administrator and skips OOBE without interaction.
+5. Boot the lab-tools ISO (Sysmon + `Bootstrap.ps1`) and the VMware Tools ISO as
+   extra SATA CD-ROMs. First logon installs Sysmon and VMware Tools, then
+   reboots.
+6. Confirm `C:\lab\bootstrap-complete.txt` exists through `vmrun`.
+7. Remove the NAT adapter, attach only `VMnet2`, and configure
+   `10.10.10.20/24` with DNS `10.10.10.10`.
+8. Verify Sysmon, Defender and audit policy.
 9. Take the `clean-baseline` snapshot.
-10. Transfer the sample archive.
+10. Transfer the sample archive through a read-only ISO.
 11. Take the `pre-detonation` snapshot.
 12. Detonate and collect evidence.
 13. Revert to `clean-baseline` after analysis.
+
+The ISO prompts "Press any key to boot from CD". That is why step 1 specifies
+an empty disk: with no bootable hard disk the firmware boots the CD by itself,
+so the build needs no synthetic keyboard input.
 
 ## Firmware note
 

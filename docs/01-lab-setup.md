@@ -75,6 +75,40 @@ python lab\tools\make_answer_floppy.py lab\vmware\Autounattend.xml lab\vmware\Au
 The installer creates an `analyst` local administrator. The password is
 documented in the answer file and exists only inside the isolated VM.
 
+#### OOBE is only skipped with the right components
+
+Two details are required, and both were found the hard way:
+
+- `Microsoft-Windows-International-Core` must also be present in the
+  **`oobeSystem`** pass. With it only in `windowsPE`, Windows 11 still shows the
+  region and keyboard pages.
+- `HideLocalAccountScreen`, `HideOEMRegistrationScreen` and
+  `HideOnlineAccountScreens` must all be `true`; otherwise the local-account and
+  privacy pages appear even when a local account is defined.
+
+#### Booting the ISO without a keypress
+
+The evaluation ISO contains `boot\bootfix.bin`, so the BIOS shows
+"Press any key to boot from CD or DVD" and falls through to the hard disk when
+no key arrives. Because the lab is built without synthetic keyboard input, the
+VM is created with an **empty disk**: with no bootable hard disk the firmware
+boots the CD, Setup wipes the disk and applies the answer file.
+
+If the ISO is ever rebuilt for UEFI, remove `boot\bootfix.bin` so the same
+no-input build keeps working.
+
+#### First-logon bootstrap
+
+`FirstLogonCommands` launches `Bootstrap.ps1` from the read-only lab-tools ISO.
+The script installs Sysmon, applies the lab configuration, installs VMware Tools
+silently from the VMware Tools ISO, writes a completion marker to `C:\lab`, and
+reboots once. After that reboot `vmrun` guest operations work, so the rest of
+the build can be driven from the host without touching the guest console.
+
+A NAT adapter is attached **only during installation** so the OOBE network page
+can complete. It is replaced by the host-only lab network before any sample is
+introduced; see the isolation checklist.
+
 ## VM settings
 
 | Setting | Value |
