@@ -1,2 +1,2 @@
 sample_sha256,family,source,first_seen,yara_net_strings,yara_js_loader,sigma_process,sigma_registry,sigma_network,notes
-06899071233d61009a64c726a4523aa13d81c2517a0486cc99ac5931837008e5,AsyncRAT,ANY.RUN,2026-12-06,pending,pending,pending,pending,pending,Primary sample
+06899071233d61009a64c726a4523aa13d81c2517a0486cc99ac5931837008e5,AsyncRAT,ANY.RUN / Joe Sandbox 1707422 / Triage,2025-06-05,pending,pending,pending,pending,pending,Primary sample under analysis; in-guest validation pending
